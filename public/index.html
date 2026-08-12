@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Review Radar</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>📊</text></svg>"
+    />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">RR</span>
+        <div>
+          <h1>Review Radar</h1>
+          <p class="brand-sub">Find a place by name, see what the 1–2★ reviews really say.</p>
+        </div>
+      </div>
+      <div id="source-badge" class="badge" title="Data source in use">checking…</div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab is-active" role="tab" data-tab="analyze" aria-selected="true">
+        Analyse reviews
+      </button>
+      <button class="tab" role="tab" data-tab="compose" aria-selected="false">
+        Compose a review
+      </button>
+    </nav>
+
+    <main>
+      <!-- ───────────────────────────── ANALYSE ───────────────────────────── -->
+      <section id="panel-analyze" class="panel is-active" role="tabpanel">
+        <form id="search-form" class="search-row">
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Place name, e.g. “Cafe Aurora, Sao Paulo”"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+        <p class="hint" id="search-hint"></p>
+
+        <div id="search-results" class="results"></div>
+
+        <div id="analysis" class="analysis" hidden>
+          <div id="place-header" class="place-header"></div>
+          <div id="notice" class="notice" hidden></div>
+
+          <div class="stat-grid" id="stat-grid"></div>
+
+          <section class="card">
+            <h2>Rating breakdown</h2>
+            <div id="distribution" class="distribution"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Worst points in the 1–2★ reviews</h2>
+              <button id="send-to-compose" class="btn btn-ghost" type="button">
+                Use these in Compose →
+              </button>
+            </div>
+            <p class="card-sub" id="painpoints-sub"></p>
+            <ol id="painpoints" class="painpoints"></ol>
+          </section>
+
+          <section class="card">
+            <h2>Recurring phrases in bad reviews</h2>
+            <div id="phrases" class="chips"></div>
+          </section>
+
+          <section class="card">
+            <h2>What the 4–5★ reviews credit</h2>
+            <div id="praise" class="chips"></div>
+          </section>
+
+          <section class="card">
+            <h2>The 1–2★ reviews</h2>
+            <div id="negative-reviews" class="review-list"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- ───────────────────────────── COMPOSE ───────────────────────────── -->
+      <section id="panel-compose" class="panel" role="tabpanel">
+        <p class="card-sub compose-intro">
+          Pick the issues you actually experienced. The draft is built from them and from your own
+          notes — nothing is posted anywhere, it is copy-and-paste only.
+        </p>
+
+        <div class="compose-grid">
+          <form id="compose-form" class="card">
+            <label class="field">
+              <span>Place</span>
+              <input id="compose-place" type="text" placeholder="Name of the place" />
+            </label>
+
+            <fieldset class="field">
+              <legend>Issues to mention</legend>
+              <div id="compose-points" class="points-list">
+                <p class="empty">
+                  Analyse a place first and press “Use these in Compose”, or tick items here once
+                  loaded.
+                </p>
+              </div>
+            </fieldset>
+
+            <label class="field">
+              <span>What happened to you (your own words)</span>
+              <textarea
+                id="compose-own"
+                rows="4"
+                placeholder="e.g. I went on a Saturday at 8pm with two friends and waited 50 minutes for the order…"
+              ></textarea>
+            </label>
+
+            <label class="field">
+              <span>Anything worth crediting? (optional, comma separated)</span>
+              <input id="compose-praise" type="text" placeholder="the coffee, the location" />
+            </label>
+
+            <div class="field-row">
+              <label class="field">
+                <span>Your rating</span>
+                <select id="compose-rating">
+                  <option value="1">1★</option>
+                  <option value="2" selected>2★</option>
+                  <option value="3">3★</option>
+                  <option value="4">4★</option>
+                  <option value="5">5★</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Tone</span>
+                <select id="compose-tone">
+                  <option value="balanced" selected>Balanced</option>
+                  <option value="direct">Direct</option>
+                  <option value="constructive">Constructive</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Length</span>
+                <select id="compose-length">
+                  <option value="short">Short</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="detailed">Detailed</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Language</span>
+                <select id="compose-language">
+                  <option value="en" selected>English</option>
+                  <option value="pt">Português</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Would you recommend it?</span>
+              <select id="compose-recommend">
+                <option value="">Let the rating decide</option>
+                <option value="true">Yes</option>
+                <option value="false">No</option>
+              </select>
+            </label>
+
+            <div class="actions">
+              <button type="submit" class="btn btn-primary">Generate draft</button>
+              <button type="button" id="regenerate" class="btn btn-ghost">Reword</button>
+            </div>
+          </form>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Draft</h2>
+              <button type="button" id="copy-draft" class="btn btn-ghost">Copy</button>
+            </div>
+            <textarea id="draft-output" class="draft" rows="16" placeholder="Your draft will appear here — edit it freely before publishing."></textarea>
+            <p class="meta" id="draft-meta"></p>
+            <p class="disclosure" id="draft-disclosure"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
